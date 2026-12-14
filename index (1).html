@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Banco Nube (demo)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: Helvetica, Arial, sans-serif; background: #eef1f6; color: #1c2333; }
+  main { max-width: 420px; margin: 0 auto; min-height: 100vh; background: #fff; padding-bottom: 24px; }
+  .aviso { background: #fff3cd; font-size: 12px; text-align: center; padding: 8px; }
+  header { background: #14284b; color: #fff; padding: 20px; }
+  header h1 { font-size: 16px; font-weight: normal; opacity: .8; }
+  #saldo { font-size: 34px; font-weight: bold; margin: 8px 0; }
+  section { padding: 20px 20px 0; }
+  h2 { font-size: 15px; margin-bottom: 10px; }
+  input { width: 100%; padding: 12px; margin-bottom: 8px; border: 1px solid #ccd3e0; border-radius: 8px; font-size: 15px; }
+  button { padding: 12px; border: 0; border-radius: 8px; font-size: 15px; font-weight: bold; cursor: pointer; background: #f5c518; color: #14284b; }
+  .ancho { width: 100%; }
+  .chico { padding: 6px 12px; font-size: 13px; }
+  #mensaje { font-size: 13px; margin-top: 8px; min-height: 18px; }
+  li { list-style: none; display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eef1f6; font-size: 14px; }
+  .abono { color: #157347; }
+</style>
+</head>
+<body>
+<main>
+  <div class="aviso">Prototipo de demostración. Datos ficticios, no se mueve dinero real.</div>
+  <header>
+    <h1>Banco Nube · Hola, Alex</h1>
+    <div id="saldo"></div>
+    <button class="chico" id="ocultar">Ocultar saldo</button>
+  </header>
+
+  <section>
+    <h2>Transferir (simulado)</h2>
+    <form id="form">
+      <input id="destino" placeholder="Nombre del destinatario" maxlength="40" required>
+      <input id="monto" type="number" placeholder="Monto" min="1" step="0.01" required>
+      <button class="ancho">Enviar</button>
+    </form>
+    <p id="mensaje" role="status"></p>
+  </section>
+
+  <section>
+    <h2>Movimientos</h2>
+    <ul id="lista"></ul>
+  </section>
+</main>
+
+<script>
+  let saldo = 12500;
+  let visible = true;
+  const movimientos = [
+    { texto: "Depósito de nómina", monto: 9800 },
+    { texto: "Supermercado", monto: -845.5 },
+    { texto: "Servicio de internet", monto: -499 }
+  ];
+  const $ = id => document.getElementById(id);
+  const pesos = n => n.toLocaleString("es-MX", { style: "currency", currency: "MXN" });
+
+  function pintar() {
+    $("saldo").textContent = visible ? pesos(saldo) : "$ ••••••";
+    $("ocultar").textContent = visible ? "Ocultar saldo" : "Mostrar saldo";
+    $("lista").replaceChildren(...movimientos.map(m => {
+      const li = document.createElement("li");
+      const texto = document.createElement("span");
+      const monto = document.createElement("strong");
+      texto.textContent = m.texto;
+      monto.textContent = pesos(m.monto);
+      if (m.monto > 0) monto.className = "abono";
+      li.append(texto, monto);
+      return li;
+    }));
+  }
+
+  $("ocultar").onclick = () => { visible = !visible; pintar(); };
+
+  $("form").onsubmit = e => {
+    e.preventDefault();
+    const destino = $("destino").value.trim();
+    const monto = Math.round(Number($("monto").value) * 100) / 100;
+    if (!destino || !(monto > 0)) return $("mensaje").textContent = "Revisa los datos.";
+    if (monto > saldo) return $("mensaje").textContent = "Saldo insuficiente.";
+    saldo = Math.round((saldo - monto) * 100) / 100;
+    movimientos.unshift({ texto: "Transferencia a " + destino, monto: -monto });
+    $("mensaje").textContent = "Transferencia simulada con éxito.";
+    e.target.reset();
+    pintar();
+  };
+
+  pintar();
+</script>
+</body>
+</html>
